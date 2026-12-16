@@ -1,0 +1,97 @@
+# Project Manifest Template
+#
+# Copy this file to .ai/project/project-manifest.yaml and complete it through
+# the Project Discovery process. Do not invent project-specific values.
+# Values shown are neutral starting points to be confirmed or replaced.
+#
+# Conventions:
+# - classification: REQUIRED | RECOMMENDED | OBSERVED | PROHIBITED | UNSPECIFIED
+# - confidence: CONFIRMED | INFERRED | UNKNOWN | CONFLICT
+# - UNSPECIFIED entries must use confidence UNKNOWN or CONFLICT.
+# - REQUIRED and PROHIBITED entries require CONFIRMED confidence and evidence.
+# - PROHIBITED entries require a non-empty rationale.
+# - This template validates against project-manifest.schema.json in DRAFT state.
+
+manifest:
+  schema_version: "1.0"
+  manifest_type: "PROJECT"
+  manifest_version: "1.0.0"
+  project_id: "example-project"
+  status: "DRAFT"
+  created_at: null
+  updated_at: null
+  supersedes: null
+  approval:
+    required: true
+    status: "PENDING"
+    approved_by: null
+    approved_at: null
+    approval_reference: null
+    rejection_reason: null
+  provenance:
+    discovery_id: null
+    findings: []
+
+project:
+  # Project identity.
+  name: "TODO: project name"
+  description: null
+
+  # Allowed: EXISTING | NEW | MAINTENANCE | MIGRATION | DEPRECATED
+  lifecycle: "EXISTING"
+
+  # Repository information.
+  repository:
+    # Allowed: GIT | SVN | OTHER | UNKNOWN
+    type: "UNKNOWN"
+    custom_type: null
+    root: "."
+    remote_url: null
+    default_branch: null
+    confidence: "UNKNOWN"
+    evidence_references: []
+
+  # Technologies discovered in the project.
+  # Each technology entry requires: name, usage, confidence, evidence_references.
+  # usage: ACTIVE | DECLARED | TRANSITIVE | PLANNED | UNKNOWN
+  # usage UNKNOWN requires confidence UNKNOWN or CONFLICT.
+  technologies:
+    languages:
+      - name: "TODO: language name"
+        version: null
+        usage: "UNKNOWN"
+        confidence: "UNKNOWN"
+        scope: null
+        evidence_references: []
+    frameworks: []
+    build_tools: []
+    databases: []
+    messaging: []
+    cloud: []
+    infrastructure: []
+    observability: []
+    other: []
+
+  # Project modules.
+  # Each module requires: id, name, path, purpose, confidence, evidence_references.
+  # type: APPLICATION | LIBRARY | SERVICE | SHARED | INFRASTRUCTURE | FRONTEND |
+  #       BACKEND | OTHER | UNKNOWN
+  # type OTHER requires custom_type.
+  modules: []
+
+  # Environments.
+  # Each environment requires: name, purpose, configuration_status, evidence_references.
+  # name: LOCAL | DEVELOPMENT | TEST | STAGING | PRODUCTION | OTHER
+  # name OTHER requires custom_name.
+  # configuration_status: CONFIRMED | INFERRED | UNKNOWN | NOT_CONFIGURED
+  # configuration_status CONFIRMED requires configuration_reference.
+  environments: []
+
+  # Relevant project documentation.
+  documentation: []
+
+  # Critical project constraints that must not be violated.
+  critical_constraints: []
+
+  # Free-form project tags.
+  tags: []

@@ -1,0 +1,111 @@
+# Architecture Manifest Template
+#
+# Copy this file to .ai/project/architecture-manifest.yaml and complete it through
+# the Project Discovery process. Do not invent project-specific values.
+# Values shown are neutral starting points to be confirmed or replaced.
+#
+# Conventions:
+# - classification: REQUIRED | RECOMMENDED | OBSERVED | PROHIBITED | UNSPECIFIED
+# - confidence: CONFIRMED | INFERRED | UNKNOWN | CONFLICT
+# - UNSPECIFIED entries must use confidence UNKNOWN or CONFLICT.
+# - REQUIRED and PROHIBITED entries require CONFIRMED confidence and evidence.
+# - PROHIBITED entries require a non-empty rationale.
+# - Cross-manifest references use the format <MANIFEST_TYPE>:<path>.
+# - This template validates against architecture-manifest.schema.json in DRAFT state.
+
+manifest:
+  schema_version: "1.0"
+  manifest_type: "ARCHITECTURE"
+  manifest_version: "1.0.0"
+  project_id: "example-project"
+  status: "DRAFT"
+  created_at: null
+  updated_at: null
+  supersedes: null
+  approval:
+    required: true
+    status: "PENDING"
+    approved_by: null
+    approved_at: null
+    approval_reference: null
+    rejection_reason: null
+  provenance:
+    discovery_id: null
+    findings: []
+
+architecture:
+  # High-level description of the architecture.
+  overview:
+    description: "TODO: describe the project architecture."
+    diagram_reference: null
+    confidence: "UNKNOWN"
+    evidence_references: []
+
+  # Architectural styles.
+  # name: MONOLITHIC | MODULAR_MONOLITH | LAYERED | HEXAGONAL | ONION | CLEAN |
+  #       MICROSERVICES | SERVICE_ORIENTED | EVENT_DRIVEN | PIPE_AND_FILTER |
+  #       CLIENT_SERVER | SERVERLESS | CQRS | EVENT_SOURCING | PLUGIN |
+  #       MICROKERNEL | HYBRID | OTHER | UNKNOWN
+  # name OTHER requires custom_name.
+  # name UNKNOWN requires classification UNSPECIFIED and confidence UNKNOWN or CONFLICT.
+  styles:
+    - name: "UNKNOWN"
+      custom_name: null
+      description: "TODO: describe the architectural style."
+      scope: null
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+
+  # Components.
+  # Each component requires: id, name, type, responsibility, classification,
+  # confidence, evidence_references.
+  # type: APPLICATION | SERVICE | MODULE | PACKAGE | LIBRARY | ADAPTER | PORT |
+  #       CONTROLLER | API | DOMAIN | REPOSITORY | PERSISTENCE | MESSAGING |
+  #       INTEGRATION | INFRASTRUCTURE | EXTERNAL_SYSTEM | OTHER
+  # type OTHER requires custom_type.
+  # project_module_reference must reference PROJECT:modules[<id>].
+  components: []
+
+  # Layers.
+  # Each layer requires: id, name, responsibility, classification, confidence,
+  # evidence_references.
+  layers: []
+
+  # Dependency rules.
+  # direction: ALLOWED | FORBIDDEN | REQUIRED | CONDITIONAL
+  # direction FORBIDDEN requires classification PROHIBITED.
+  # direction REQUIRED requires classification REQUIRED.
+  # direction ALLOWED requires classification REQUIRED, RECOMMENDED, or OBSERVED.
+  # direction CONDITIONAL requires condition.
+  dependency_rules: []
+
+  # Architectural patterns.
+  patterns: []
+
+  # Boundaries.
+  # type: MODULE | SERVICE | DOMAIN | CONTEXT | LAYER | API | DATABASE |
+  #       SECURITY | DEPLOYMENT | OTHER
+  # type OTHER requires custom_type.
+  boundaries: []
+
+  # Communication mechanisms and flows.
+  # mechanism type: REST | GRAPHQL | GRPC | MESSAGING | EVENT_STREAMING |
+  #                 DATABASE | FILE_TRANSFER | IN_PROCESS | OTHER
+  communication:
+    mechanisms: []
+    synchronous: []
+    asynchronous: []
+
+  # Architectural constraints.
+  constraints: []
+
+  # Architectural decisions.
+  # status: PROPOSED | ACCEPTED | REJECTED | SUPERSEDED | DEPRECATED
+  # status ACCEPTED requires decided_by, decided_at, and decision_reference.
+  # status SUPERSEDED requires superseded_by.
+  decisions: []
+
+  # Notes about expected architecture evolution.
+  evolution_notes: []

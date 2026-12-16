@@ -1,0 +1,123 @@
+# Coding Standards Manifest Template
+#
+# Copy this file to .ai/project/coding-standards.yaml and complete it through
+# the Project Discovery process. Do not invent project-specific values.
+# Values shown are neutral starting points to be confirmed or replaced.
+#
+# Conventions:
+# - classification: REQUIRED | RECOMMENDED | OBSERVED | PROHIBITED | UNSPECIFIED
+# - confidence: CONFIRMED | INFERRED | UNKNOWN | CONFLICT
+# - UNSPECIFIED entries must use confidence UNKNOWN or CONFLICT.
+# - REQUIRED and PROHIBITED entries require CONFIRMED confidence and evidence.
+# - PROHIBITED entries require a non-empty rationale.
+# - Numeric complexity, duplication, and coverage thresholds belong to the
+#   Quality Manifest, not to this manifest.
+# - This template validates against coding-standards.schema.json in DRAFT state.
+
+manifest:
+  schema_version: "1.0"
+  manifest_type: "CODING_STANDARDS"
+  manifest_version: "1.0.0"
+  project_id: "example-project"
+  status: "DRAFT"
+  created_at: null
+  updated_at: null
+  supersedes: null
+  approval:
+    required: true
+    status: "PENDING"
+    approved_by: null
+    approved_at: null
+    approval_reference: null
+    rejection_reason: null
+  provenance:
+    discovery_id: null
+    findings: []
+
+coding_standards:
+  # Language-specific standards.
+  # Each entry requires: name, confidence, rules.
+  languages:
+    - name: "TODO: language name"
+      version: null
+      scope: null
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rules: []
+
+  # Naming conventions.
+  # Each rule requires: element, convention, classification, confidence,
+  # evidence_references.
+  naming:
+    rules: []
+    exceptions: []
+
+  # Formatting conventions and tools.
+  formatting:
+    rules: []
+    tools: []
+
+  # Code organization conventions.
+  organization:
+    rules: []
+    directory_conventions: []
+
+  # Implementation conventions.
+  implementation:
+    rules: []
+    design_principles: []
+    dependency_injection: []
+    immutability: []
+    abstraction: []
+
+  # Error handling conventions.
+  error_handling:
+    rules: []
+    exception_conventions: []
+    validation_conventions: []
+
+  # Logging conventions.
+  # levels: TRACE | DEBUG | INFO | WARN | ERROR | FATAL | OTHER
+  logging:
+    rules: []
+    levels: []
+    custom_levels: []
+    sensitive_data_policy: []
+
+  # Documentation conventions.
+  documentation:
+    rules: []
+    code_comments: []
+    public_interfaces: []
+    documentation_formats: []
+
+  # API conventions.
+  api:
+    rules: []
+    naming_conventions: []
+    versioning_conventions: []
+    response_conventions: []
+
+  # Dependency conventions.
+  # allowed_libraries and prohibited_libraries entries require: name, purpose,
+  # classification, confidence, evidence_references.
+  dependencies:
+    rules: []
+    allowed_libraries: []
+    prohibited_libraries: []
+    version_management: []
+
+  # Maintainability conventions.
+  # Qualitative rules only. Numeric thresholds belong to the Quality Manifest.
+  maintainability:
+    rules: []
+    complexity: []
+    duplication: []
+    refactoring: []
+    backward_compatibility: []
+
+  # Security-related coding practices.
+  security_practices: []
+
+  # Additional project-specific categories.
+  custom_categories: []

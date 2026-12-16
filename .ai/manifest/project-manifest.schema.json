@@ -1,0 +1,1222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://development-agent-framework.local/schemas/project-manifest.schema.json",
+  "title": "Project Manifest",
+  "description": "Defines the identity, technical context, general configuration, lifecycle, approval, and provenance of a software project managed by the Development Agent Framework.",
+  "x-manifest-type": "PROJECT",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest",
+    "project"
+  ],
+  "properties": {
+    "manifest": {
+      "$ref": "#/$defs/manifestMetadata"
+    },
+    "project": {
+      "$ref": "#/$defs/project"
+    }
+  },
+  "$defs": {
+    "semanticVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 100,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "CONFIRMED",
+        "INFERRED",
+        "UNKNOWN",
+        "CONFLICT"
+      ]
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "REQUIRED",
+        "RECOMMENDED",
+        "OBSERVED",
+        "PROHIBITED",
+        "UNSPECIFIED"
+      ]
+    },
+    "manifestReference": {
+      "type": "string",
+      "pattern": "^(PROJECT|ARCHITECTURE|CODING_STANDARDS|TESTING|QUALITY|SECURITY):[A-Za-z0-9_.\\-\\[\\]]+$"
+    },
+    "evidenceReferences": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "status",
+        "approved_by",
+        "approved_at",
+        "approval_reference",
+        "rejection_reason"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "const": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "approved_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "approved_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "approval_reference": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "rejection_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "APPROVED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "approved_by",
+              "approved_at",
+              "approval_reference"
+            ],
+            "properties": {
+              "approved_by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approved_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "approval_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rejection_reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "REJECTED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "rejection_reason"
+            ],
+            "properties": {
+              "rejection_reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approved_by": {
+                "type": "null"
+              },
+              "approved_at": {
+                "type": "null"
+              },
+              "approval_reference": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "PENDING"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approved_by": {
+                "type": "null"
+              },
+              "approved_at": {
+                "type": "null"
+              },
+              "approval_reference": {
+                "type": "null"
+              },
+              "rejection_reason": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "discovery_id",
+        "findings"
+      ],
+      "properties": {
+        "discovery_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/findingReference"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "findingReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "source_type",
+        "source_reference",
+        "confidence",
+        "description"
+      ],
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "EXECUTION",
+            "SOURCE_CODE",
+            "CONFIGURATION",
+            "APPROVED_MANIFEST",
+            "DOCUMENTATION",
+            "TEST_REPORT",
+            "OBSERVATION",
+            "HUMAN_INPUT",
+            "EXTERNAL_REFERENCE",
+            "AGENT_REASONING"
+          ]
+        },
+        "source_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ruleMetadata": {
+      "type": "object",
+      "properties": {
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "REQUIRED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "evidence_references"
+            ],
+            "properties": {
+              "confidence": {
+                "const": "CONFIRMED"
+              },
+              "evidence_references": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "PROHIBITED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "evidence_references",
+              "rationale"
+            ],
+            "properties": {
+              "confidence": {
+                "const": "CONFIRMED"
+              },
+              "evidence_references": {
+                "minItems": 1
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "OBSERVED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "evidence_references"
+            ],
+            "properties": {
+              "confidence": {
+                "enum": [
+                  "CONFIRMED",
+                  "INFERRED"
+                ]
+              },
+              "evidence_references": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "RECOMMENDED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence"
+            ],
+            "properties": {
+              "confidence": {
+                "enum": [
+                  "CONFIRMED",
+                  "INFERRED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "UNSPECIFIED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence"
+            ],
+            "properties": {
+              "confidence": {
+                "enum": [
+                  "UNKNOWN",
+                  "CONFLICT"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "manifestMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "manifest_type",
+        "manifest_version",
+        "project_id",
+        "status",
+        "created_at",
+        "updated_at",
+        "supersedes",
+        "approval",
+        "provenance"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "manifest_type": {
+          "type": "string",
+          "const": "PROJECT"
+        },
+        "manifest_version": {
+          "$ref": "#/$defs/semanticVersion"
+        },
+        "project_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "PROPOSED",
+            "PENDING_APPROVAL",
+            "APPROVED",
+            "REJECTED",
+            "DEPRECATED",
+            "INVALID"
+          ]
+        },
+        "created_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "supersedes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/semanticVersion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approval": {
+          "$ref": "#/$defs/approval"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "APPROVED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "APPROVED"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "PENDING_APPROVAL"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "PENDING"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "REJECTED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "REJECTED"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "DRAFT",
+                  "PROPOSED"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "PENDING"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "DEPRECATED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "APPROVED"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "PROPOSED",
+                  "PENDING_APPROVAL",
+                  "APPROVED",
+                  "REJECTED",
+                  "DEPRECATED"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description",
+        "lifecycle",
+        "repository",
+        "technologies",
+        "modules",
+        "environments"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2000
+        },
+        "lifecycle": {
+          "type": "string",
+          "enum": [
+            "EXISTING",
+            "NEW",
+            "MAINTENANCE",
+            "MIGRATION",
+            "DEPRECATED"
+          ]
+        },
+        "repository": {
+          "$ref": "#/$defs/repository"
+        },
+        "technologies": {
+          "$ref": "#/$defs/technologies"
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/module"
+          },
+          "uniqueItems": true
+        },
+        "environments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/environment"
+          },
+          "uniqueItems": true
+        },
+        "documentation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/documentReference"
+          },
+          "uniqueItems": true
+        },
+        "critical_constraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "root",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "GIT",
+            "SVN",
+            "OTHER",
+            "UNKNOWN"
+          ]
+        },
+        "custom_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remote_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "default_branch": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "OTHER"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_type"
+            ],
+            "properties": {
+              "custom_type": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "confidence": {
+                "const": "CONFIRMED"
+              }
+            },
+            "required": [
+              "confidence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_references": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "technologies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "languages",
+        "frameworks",
+        "build_tools",
+        "databases",
+        "messaging",
+        "cloud",
+        "infrastructure",
+        "observability"
+      ],
+      "properties": {
+        "languages": {
+          "$ref": "#/$defs/technologyList"
+        },
+        "frameworks": {
+          "$ref": "#/$defs/technologyList"
+        },
+        "build_tools": {
+          "$ref": "#/$defs/technologyList"
+        },
+        "databases": {
+          "$ref": "#/$defs/technologyList"
+        },
+        "messaging": {
+          "$ref": "#/$defs/technologyList"
+        },
+        "cloud": {
+          "$ref": "#/$defs/technologyList"
+        },
+        "infrastructure": {
+          "$ref": "#/$defs/technologyList"
+        },
+        "observability": {
+          "$ref": "#/$defs/technologyList"
+        },
+        "other": {
+          "$ref": "#/$defs/technologyList"
+        }
+      }
+    },
+    "technologyList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/technology"
+      }
+    },
+    "technology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "usage",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "usage": {
+          "type": "string",
+          "enum": [
+            "ACTIVE",
+            "DECLARED",
+            "TRANSITIVE",
+            "PLANNED",
+            "UNKNOWN"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "confidence": {
+                "const": "CONFIRMED"
+              }
+            },
+            "required": [
+              "confidence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_references": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "usage": {
+                "const": "UNKNOWN"
+              }
+            },
+            "required": [
+              "usage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "confidence": {
+                "enum": [
+                  "UNKNOWN",
+                  "CONFLICT"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "path",
+        "purpose",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "APPLICATION",
+            "LIBRARY",
+            "SERVICE",
+            "SHARED",
+            "INFRASTRUCTURE",
+            "FRONTEND",
+            "BACKEND",
+            "OTHER",
+            "UNKNOWN"
+          ]
+        },
+        "custom_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "uniqueItems": true
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "OTHER"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_type"
+            ],
+            "properties": {
+              "custom_type": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "confidence": {
+                "const": "CONFIRMED"
+              }
+            },
+            "required": [
+              "confidence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_references": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "purpose",
+        "configuration_status",
+        "evidence_references"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "LOCAL",
+            "DEVELOPMENT",
+            "TEST",
+            "STAGING",
+            "PRODUCTION",
+            "OTHER"
+          ]
+        },
+        "custom_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "purpose": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "configuration_status": {
+          "type": "string",
+          "enum": [
+            "CONFIRMED",
+            "INFERRED",
+            "UNKNOWN",
+            "NOT_CONFIGURED"
+          ]
+        },
+        "configuration_reference": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "OTHER"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_name"
+            ],
+            "properties": {
+              "custom_name": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration_status": {
+                "const": "CONFIRMED"
+              }
+            },
+            "required": [
+              "configuration_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "configuration_reference"
+            ],
+            "properties": {
+              "configuration_reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "documentReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "path",
+        "purpose"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        }
+      }
+    }
+  }
+}

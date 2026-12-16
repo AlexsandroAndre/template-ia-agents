@@ -1,0 +1,2951 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://development-agent-framework.local/schemas/quality-manifest.schema.json",
+  "title": "Quality Manifest",
+  "description": "Defines project-specific quality baselines, the centralized Quality Gate, coverage thresholds, static analysis policies, quality dimensions, technical debt policies, exceptions, and delivery evidence requirements.",
+  "x-manifest-type": "QUALITY",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest",
+    "quality"
+  ],
+  "properties": {
+    "manifest": {
+      "$ref": "#/$defs/manifestMetadata"
+    },
+    "quality": {
+      "$ref": "#/$defs/quality"
+    }
+  },
+  "$defs": {
+    "semanticVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 100,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "CONFIRMED",
+        "INFERRED",
+        "UNKNOWN",
+        "CONFLICT"
+      ]
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "REQUIRED",
+        "RECOMMENDED",
+        "OBSERVED",
+        "PROHIBITED",
+        "UNSPECIFIED"
+      ]
+    },
+    "manifestReference": {
+      "type": "string",
+      "pattern": "^(PROJECT|ARCHITECTURE|CODING_STANDARDS|TESTING|QUALITY|SECURITY):[A-Za-z0-9_.\\-\\[\\]]+$"
+    },
+    "evidenceReferences": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "status",
+        "approved_by",
+        "approved_at",
+        "approval_reference",
+        "rejection_reason"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "const": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "approved_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "approved_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "approval_reference": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "rejection_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "APPROVED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "approved_by",
+              "approved_at",
+              "approval_reference"
+            ],
+            "properties": {
+              "approved_by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approved_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "approval_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rejection_reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "REJECTED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "rejection_reason"
+            ],
+            "properties": {
+              "rejection_reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approved_by": {
+                "type": "null"
+              },
+              "approved_at": {
+                "type": "null"
+              },
+              "approval_reference": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "PENDING"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approved_by": {
+                "type": "null"
+              },
+              "approved_at": {
+                "type": "null"
+              },
+              "approval_reference": {
+                "type": "null"
+              },
+              "rejection_reason": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "discovery_id",
+        "findings"
+      ],
+      "properties": {
+        "discovery_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/findingReference"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "findingReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "source_type",
+        "source_reference",
+        "confidence",
+        "description"
+      ],
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "EXECUTION",
+            "SOURCE_CODE",
+            "CONFIGURATION",
+            "APPROVED_MANIFEST",
+            "DOCUMENTATION",
+            "TEST_REPORT",
+            "OBSERVATION",
+            "HUMAN_INPUT",
+            "EXTERNAL_REFERENCE",
+            "AGENT_REASONING"
+          ]
+        },
+        "source_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ruleMetadata": {
+      "type": "object",
+      "properties": {
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "REQUIRED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "evidence_references"
+            ],
+            "properties": {
+              "confidence": {
+                "const": "CONFIRMED"
+              },
+              "evidence_references": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "PROHIBITED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "evidence_references",
+              "rationale"
+            ],
+            "properties": {
+              "confidence": {
+                "const": "CONFIRMED"
+              },
+              "evidence_references": {
+                "minItems": 1
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "OBSERVED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "evidence_references"
+            ],
+            "properties": {
+              "confidence": {
+                "enum": [
+                  "CONFIRMED",
+                  "INFERRED"
+                ]
+              },
+              "evidence_references": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "RECOMMENDED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence"
+            ],
+            "properties": {
+              "confidence": {
+                "enum": [
+                  "CONFIRMED",
+                  "INFERRED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "UNSPECIFIED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence"
+            ],
+            "properties": {
+              "confidence": {
+                "enum": [
+                  "UNKNOWN",
+                  "CONFLICT"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "manifestMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "manifest_type",
+        "manifest_version",
+        "project_id",
+        "status",
+        "created_at",
+        "updated_at",
+        "supersedes",
+        "approval",
+        "provenance"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "manifest_type": {
+          "type": "string",
+          "const": "QUALITY"
+        },
+        "manifest_version": {
+          "$ref": "#/$defs/semanticVersion"
+        },
+        "project_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "PROPOSED",
+            "PENDING_APPROVAL",
+            "APPROVED",
+            "REJECTED",
+            "DEPRECATED",
+            "INVALID"
+          ]
+        },
+        "created_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "supersedes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/semanticVersion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approval": {
+          "$ref": "#/$defs/approval"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "APPROVED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "APPROVED"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "PENDING_APPROVAL"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "PENDING"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "REJECTED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "REJECTED"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "DRAFT",
+                  "PROPOSED"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "PENDING"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "DEPRECATED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "APPROVED"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "PROPOSED",
+                  "PENDING_APPROVAL",
+                  "APPROVED",
+                  "REJECTED",
+                  "DEPRECATED"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "quality_gate",
+        "coverage",
+        "dimensions",
+        "analysis",
+        "technical_debt",
+        "exceptions",
+        "evidence"
+      ],
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/baseline"
+        },
+        "quality_gate": {
+          "$ref": "#/$defs/qualityGate"
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/qualityDimension"
+          },
+          "minItems": 1
+        },
+        "analysis": {
+          "$ref": "#/$defs/analysis"
+        },
+        "technical_debt": {
+          "$ref": "#/$defs/technicalDebt"
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/qualityException"
+          }
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "delivery_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deliveryRequirement"
+          }
+        },
+        "custom_policies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/customPolicy"
+          }
+        }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "reference",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "MAIN_BRANCH",
+            "RELEASE_BRANCH",
+            "APPROVED_SNAPSHOT",
+            "CURRENT_PROJECT_STATE",
+            "NONE",
+            "CUSTOM"
+          ]
+        },
+        "reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commit_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "analysis_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "established_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "enum": [
+                  "MAIN_BRANCH",
+                  "RELEASE_BRANCH",
+                  "APPROVED_SNAPSHOT",
+                  "CURRENT_PROJECT_STATE"
+                ]
+              }
+            },
+            "required": [
+              "strategy"
+            ]
+          },
+          "then": {
+            "required": [
+              "reference"
+            ],
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "strategy"
+            ]
+          },
+          "then": {
+            "required": [
+              "description"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "qualityGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "evaluation_scope",
+        "blocking_policy",
+        "checks",
+        "decision_policy",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "evaluation_scope": {
+          "type": "string",
+          "enum": [
+            "NEW_CODE",
+            "CHANGED_FILES",
+            "WHOLE_PROJECT",
+            "AFFECTED_MODULES",
+            "CUSTOM"
+          ]
+        },
+        "custom_scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blocking_policy": {
+          "type": "string",
+          "enum": [
+            "ALL_REQUIRED_CHECKS",
+            "CRITICAL_CHECKS_ONLY",
+            "CUSTOM"
+          ]
+        },
+        "custom_blocking_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/qualityCheck"
+          },
+          "uniqueItems": true
+        },
+        "decision_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pass_conditions",
+            "fail_conditions",
+            "blocked_conditions"
+          ],
+          "properties": {
+            "pass_conditions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "fail_conditions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "blocked_conditions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "warning_conditions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "evaluation_scope": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "evaluation_scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_scope"
+            ],
+            "properties": {
+              "custom_scope": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "blocking_policy": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "blocking_policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_blocking_policy"
+            ],
+            "properties": {
+              "custom_blocking_policy": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "properties": {
+              "checks": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "qualityCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "description",
+        "category",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "blocking",
+        "enabled"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "TESTS",
+            "COVERAGE",
+            "STATIC_ANALYSIS",
+            "SECURITY",
+            "RELIABILITY",
+            "MAINTAINABILITY",
+            "DUPLICATION",
+            "COMPLEXITY",
+            "DEPENDENCIES",
+            "DOCUMENTATION",
+            "BUILD",
+            "COMPATIBILITY",
+            "CUSTOM"
+          ]
+        },
+        "custom_category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "tool_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "threshold_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "NEW_CODE",
+            "CHANGED_FILES",
+            "WHOLE_PROJECT",
+            "AFFECTED_MODULES",
+            "CUSTOM"
+          ]
+        },
+        "custom_scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failure_behavior": {
+          "type": "string",
+          "enum": [
+            "FAIL",
+            "WARN",
+            "BLOCKED",
+            "REPORT_ONLY"
+          ]
+        },
+        "condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_manifest": {
+          "type": "string",
+          "enum": [
+            "PROJECT",
+            "ARCHITECTURE",
+            "CODING_STANDARDS",
+            "TESTING",
+            "QUALITY",
+            "SECURITY"
+          ]
+        },
+        "source_reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/manifestReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "category"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_category"
+            ],
+            "properties": {
+              "custom_category": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_scope"
+            ],
+            "properties": {
+              "custom_scope": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_manifest": {
+                "const": "PROJECT"
+              }
+            },
+            "required": [
+              "source_manifest"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_reference"
+            ],
+            "properties": {
+              "source_reference": {
+                "type": "string",
+                "pattern": "^PROJECT:"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_manifest": {
+                "const": "ARCHITECTURE"
+              }
+            },
+            "required": [
+              "source_manifest"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_reference"
+            ],
+            "properties": {
+              "source_reference": {
+                "type": "string",
+                "pattern": "^ARCHITECTURE:"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_manifest": {
+                "const": "CODING_STANDARDS"
+              }
+            },
+            "required": [
+              "source_manifest"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_reference"
+            ],
+            "properties": {
+              "source_reference": {
+                "type": "string",
+                "pattern": "^CODING_STANDARDS:"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_manifest": {
+                "const": "TESTING"
+              }
+            },
+            "required": [
+              "source_manifest"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_reference"
+            ],
+            "properties": {
+              "source_reference": {
+                "type": "string",
+                "pattern": "^TESTING:"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_manifest": {
+                "const": "QUALITY"
+              }
+            },
+            "required": [
+              "source_manifest"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_reference"
+            ],
+            "properties": {
+              "source_reference": {
+                "type": "string",
+                "pattern": "^QUALITY:"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_manifest": {
+                "const": "SECURITY"
+              }
+            },
+            "required": [
+              "source_manifest"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_reference"
+            ],
+            "properties": {
+              "source_reference": {
+                "type": "string",
+                "pattern": "^SECURITY:"
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "qualityDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "enabled",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "evaluation_scope",
+        "metrics"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "CORRECTNESS",
+            "TESTABILITY",
+            "RELIABILITY",
+            "MAINTAINABILITY",
+            "SECURITY",
+            "PERFORMANCE",
+            "READABILITY",
+            "REUSABILITY",
+            "DUPLICATION",
+            "COMPLEXITY",
+            "DOCUMENTATION",
+            "COMPATIBILITY",
+            "CUSTOM"
+          ]
+        },
+        "custom_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "evaluation_scope": {
+          "type": "string",
+          "enum": [
+            "NEW_CODE",
+            "CHANGED_FILES",
+            "WHOLE_PROJECT",
+            "AFFECTED_MODULES",
+            "CUSTOM"
+          ]
+        },
+        "custom_scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/metric"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/qualityRule"
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_name"
+            ],
+            "properties": {
+              "custom_name": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "evaluation_scope": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "evaluation_scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_scope"
+            ],
+            "properties": {
+              "custom_scope": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "unit",
+        "operator",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "blocking"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "PERCENTAGE",
+            "COUNT",
+            "SECONDS",
+            "MILLISECONDS",
+            "RATIO",
+            "SCORE",
+            "CUSTOM"
+          ]
+        },
+        "custom_unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "GREATER_THAN",
+            "GREATER_THAN_OR_EQUAL",
+            "LESS_THAN",
+            "LESS_THAN_OR_EQUAL",
+            "EQUAL",
+            "NOT_EQUAL",
+            "ZERO",
+            "NON_ZERO",
+            "BETWEEN"
+          ]
+        },
+        "minimum": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "maximum": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "target": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "unit"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_unit"
+            ],
+            "properties": {
+              "custom_unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operator": {
+                "enum": [
+                  "GREATER_THAN",
+                  "GREATER_THAN_OR_EQUAL",
+                  "LESS_THAN",
+                  "LESS_THAN_OR_EQUAL",
+                  "EQUAL",
+                  "NOT_EQUAL"
+                ]
+              }
+            },
+            "required": [
+              "operator"
+            ]
+          },
+          "then": {
+            "required": [
+              "target"
+            ],
+            "properties": {
+              "target": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operator": {
+                "const": "BETWEEN"
+              }
+            },
+            "required": [
+              "operator"
+            ]
+          },
+          "then": {
+            "required": [
+              "minimum",
+              "maximum"
+            ],
+            "properties": {
+              "minimum": {
+                "type": "number"
+              },
+              "maximum": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operator": {
+                "enum": [
+                  "ZERO",
+                  "NON_ZERO"
+                ]
+              }
+            },
+            "required": [
+              "operator"
+            ]
+          },
+          "then": {
+            "properties": {
+              "minimum": {
+                "type": "null"
+              },
+              "maximum": {
+                "type": "null"
+              },
+              "target": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "qualityRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "blocking"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "tool_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "scope",
+        "metrics",
+        "new_code_policy",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "measurement_reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/manifestReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "WHOLE_PROJECT",
+            "CHANGED_FILES",
+            "NEW_CODE",
+            "MODULE",
+            "CUSTOM",
+            "UNSPECIFIED"
+          ]
+        },
+        "custom_scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverageMetric"
+          }
+        },
+        "new_code_policy": {
+          "$ref": "#/$defs/newCodeCoveragePolicy"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_scope"
+            ],
+            "properties": {
+              "custom_scope": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "properties": {
+              "metrics": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "coverageMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "enabled",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "LINE",
+            "BRANCH",
+            "STATEMENT",
+            "FUNCTION",
+            "METHOD",
+            "CLASS",
+            "CONDITION",
+            "INSTRUCTION",
+            "CUSTOM"
+          ]
+        },
+        "custom_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "minimum_percentage": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "target_percentage": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_name"
+            ],
+            "properties": {
+              "custom_name": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "required": [
+              "minimum_percentage"
+            ],
+            "properties": {
+              "minimum_percentage": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "REQUIRED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "minimum_percentage"
+            ],
+            "properties": {
+              "minimum_percentage": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "newCodeCoveragePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "minimum_percentage": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "baseline_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "required": [
+              "minimum_percentage"
+            ],
+            "properties": {
+              "minimum_percentage": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "static_analysis",
+        "license_analysis"
+      ],
+      "properties": {
+        "static_analysis": {
+          "$ref": "#/$defs/analysisToolPolicy"
+        },
+        "license_analysis": {
+          "$ref": "#/$defs/analysisToolPolicy"
+        },
+        "security_analysis_reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/manifestReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dependency_analysis_reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/manifestReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "custom_analysis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/analysisToolPolicy"
+          }
+        }
+      }
+    },
+    "analysisToolPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "tools",
+        "rules"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/analysisTool"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/qualityRule"
+          }
+        },
+        "fail_on_tool_error": {
+          "type": "boolean"
+        },
+        "configuration_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "analysisTool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "purpose",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "command_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "configuration_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "technicalDebt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "new_debt_policy",
+        "baseline_debt_policy",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "policy": {
+          "type": "string",
+          "enum": [
+            "NO_NEW_DEBT",
+            "CONTROLLED_DEBT",
+            "RISK_BASED",
+            "CUSTOM"
+          ]
+        },
+        "new_debt_policy": {
+          "type": "string",
+          "enum": [
+            "PROHIBITED",
+            "REQUIRES_APPROVAL",
+            "WARN",
+            "CUSTOM"
+          ]
+        },
+        "baseline_debt_policy": {
+          "type": "string",
+          "enum": [
+            "MUST_NOT_INCREASE",
+            "MAY_BE_REDUCED",
+            "TRACK_ONLY",
+            "CUSTOM"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tracking_tool": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tracking_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "maximum_new_debt": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "measurement_unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approval_required": {
+          "type": "boolean"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "policy": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "description"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "new_debt_policy": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "new_debt_policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "description"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "baseline_debt_policy": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "baseline_debt_policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "description"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "maximum_new_debt": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "maximum_new_debt"
+            ]
+          },
+          "then": {
+            "required": [
+              "measurement_unit"
+            ],
+            "properties": {
+              "measurement_unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "qualityException": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "reason",
+        "scope",
+        "status",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PROPOSED",
+            "PENDING_APPROVAL",
+            "APPROVED",
+            "REJECTED",
+            "EXPIRED",
+            "REVOKED"
+          ]
+        },
+        "approved_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approval_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approved_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "rejection_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "affected_checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "APPROVED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "approved_by",
+              "approval_reference",
+              "approved_at"
+            ],
+            "properties": {
+              "approved_by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approval_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approved_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "REJECTED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "rejection_reason"
+            ],
+            "properties": {
+              "rejection_reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "EXPIRED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "expires_at"
+            ],
+            "properties": {
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_artifacts",
+        "execution_provenance",
+        "freshness_policy",
+        "missing_evidence_behavior",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "required_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidenceArtifact"
+          }
+        },
+        "execution_provenance": {
+          "type": "boolean"
+        },
+        "freshness_policy": {
+          "type": "string",
+          "enum": [
+            "CURRENT_COMMIT_ONLY",
+            "CURRENT_BRANCH_SNAPSHOT",
+            "INVALIDATE_AFTER_RELEVANT_CHANGE",
+            "CUSTOM"
+          ]
+        },
+        "freshness_description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retain_reports": {
+          "type": "boolean"
+        },
+        "report_locations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "missing_evidence_behavior": {
+          "type": "string",
+          "enum": [
+            "BLOCKED",
+            "FAIL",
+            "WARN"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "freshness_policy": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "freshness_policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "freshness_description"
+            ],
+            "properties": {
+              "freshness_description": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "evidenceArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "required_for_completion",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "TEST_REPORT",
+            "COVERAGE_REPORT",
+            "STATIC_ANALYSIS_REPORT",
+            "SECURITY_REPORT",
+            "DEPENDENCY_REPORT",
+            "LICENSE_REPORT",
+            "QUALITY_GATE_RESULT",
+            "BUILD_REPORT",
+            "DIFF_REPORT",
+            "OTHER"
+          ]
+        },
+        "custom_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required_for_completion": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "OTHER"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_type"
+            ],
+            "properties": {
+              "custom_type": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "deliveryRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "blocking"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "evidence_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "customPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "description",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "evaluation_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    }
+  }
+}

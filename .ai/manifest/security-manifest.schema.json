@@ -1,0 +1,2849 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://development-agent-framework.local/schemas/security-manifest.schema.json",
+  "title": "Security Manifest",
+  "description": "Defines project-specific security governance, data protection, secrets management, authentication, authorization, input validation, API security, dependency security, infrastructure security, vulnerability management, exceptions, and security evidence. Security checks are registered in the Quality Gate owned by the Quality Manifest.",
+  "x-manifest-type": "SECURITY",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest",
+    "security"
+  ],
+  "properties": {
+    "manifest": {
+      "$ref": "#/$defs/manifestMetadata"
+    },
+    "security": {
+      "$ref": "#/$defs/security"
+    }
+  },
+  "$defs": {
+    "semanticVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 100,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "CONFIRMED",
+        "INFERRED",
+        "UNKNOWN",
+        "CONFLICT"
+      ]
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "REQUIRED",
+        "RECOMMENDED",
+        "OBSERVED",
+        "PROHIBITED",
+        "UNSPECIFIED"
+      ]
+    },
+    "manifestReference": {
+      "type": "string",
+      "pattern": "^(PROJECT|ARCHITECTURE|CODING_STANDARDS|TESTING|QUALITY|SECURITY):[A-Za-z0-9_.\\-\\[\\]]+$"
+    },
+    "evidenceReferences": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "status",
+        "approved_by",
+        "approved_at",
+        "approval_reference",
+        "rejection_reason"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "const": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "approved_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "approved_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "approval_reference": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "rejection_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "APPROVED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "approved_by",
+              "approved_at",
+              "approval_reference"
+            ],
+            "properties": {
+              "approved_by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approved_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "approval_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rejection_reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "REJECTED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "rejection_reason"
+            ],
+            "properties": {
+              "rejection_reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approved_by": {
+                "type": "null"
+              },
+              "approved_at": {
+                "type": "null"
+              },
+              "approval_reference": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "PENDING"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approved_by": {
+                "type": "null"
+              },
+              "approved_at": {
+                "type": "null"
+              },
+              "approval_reference": {
+                "type": "null"
+              },
+              "rejection_reason": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "discovery_id",
+        "findings"
+      ],
+      "properties": {
+        "discovery_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/findingReference"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "findingReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "source_type",
+        "source_reference",
+        "confidence",
+        "description"
+      ],
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "EXECUTION",
+            "SOURCE_CODE",
+            "CONFIGURATION",
+            "APPROVED_MANIFEST",
+            "DOCUMENTATION",
+            "TEST_REPORT",
+            "OBSERVATION",
+            "HUMAN_INPUT",
+            "EXTERNAL_REFERENCE",
+            "AGENT_REASONING"
+          ]
+        },
+        "source_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ruleMetadata": {
+      "type": "object",
+      "properties": {
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "REQUIRED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "evidence_references"
+            ],
+            "properties": {
+              "confidence": {
+                "const": "CONFIRMED"
+              },
+              "evidence_references": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "PROHIBITED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "evidence_references",
+              "rationale"
+            ],
+            "properties": {
+              "confidence": {
+                "const": "CONFIRMED"
+              },
+              "evidence_references": {
+                "minItems": 1
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "OBSERVED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "evidence_references"
+            ],
+            "properties": {
+              "confidence": {
+                "enum": [
+                  "CONFIRMED",
+                  "INFERRED"
+                ]
+              },
+              "evidence_references": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "RECOMMENDED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence"
+            ],
+            "properties": {
+              "confidence": {
+                "enum": [
+                  "CONFIRMED",
+                  "INFERRED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "UNSPECIFIED"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence"
+            ],
+            "properties": {
+              "confidence": {
+                "enum": [
+                  "UNKNOWN",
+                  "CONFLICT"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "manifestMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "manifest_type",
+        "manifest_version",
+        "project_id",
+        "status",
+        "created_at",
+        "updated_at",
+        "supersedes",
+        "approval",
+        "provenance"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "manifest_type": {
+          "type": "string",
+          "const": "SECURITY"
+        },
+        "manifest_version": {
+          "$ref": "#/$defs/semanticVersion"
+        },
+        "project_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "PROPOSED",
+            "PENDING_APPROVAL",
+            "APPROVED",
+            "REJECTED",
+            "DEPRECATED",
+            "INVALID"
+          ]
+        },
+        "created_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "supersedes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/semanticVersion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approval": {
+          "$ref": "#/$defs/approval"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "APPROVED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "APPROVED"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "PENDING_APPROVAL"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "PENDING"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "REJECTED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "REJECTED"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "DRAFT",
+                  "PROPOSED"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "PENDING"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "DEPRECATED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "properties": {
+                  "status": {
+                    "const": "APPROVED"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "PROPOSED",
+                  "PENDING_APPROVAL",
+                  "APPROVED",
+                  "REJECTED",
+                  "DEPRECATED"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "security_governance",
+        "data_protection",
+        "secrets_management",
+        "authentication",
+        "authorization",
+        "input_validation",
+        "api_security",
+        "dependency_security",
+        "infrastructure_security",
+        "vulnerability_management",
+        "exceptions",
+        "evidence"
+      ],
+      "properties": {
+        "security_governance": {
+          "$ref": "#/$defs/securityGovernance"
+        },
+        "data_protection": {
+          "$ref": "#/$defs/dataProtection"
+        },
+        "secrets_management": {
+          "$ref": "#/$defs/secretsManagement"
+        },
+        "authentication": {
+          "$ref": "#/$defs/authentication"
+        },
+        "authorization": {
+          "$ref": "#/$defs/authorization"
+        },
+        "input_validation": {
+          "$ref": "#/$defs/inputValidation"
+        },
+        "api_security": {
+          "$ref": "#/$defs/apiSecurity"
+        },
+        "dependency_security": {
+          "$ref": "#/$defs/dependencySecurity"
+        },
+        "infrastructure_security": {
+          "$ref": "#/$defs/infrastructureSecurity"
+        },
+        "vulnerability_management": {
+          "$ref": "#/$defs/vulnerabilityManagement"
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityException"
+          }
+        },
+        "evidence": {
+          "$ref": "#/$defs/securityEvidence"
+        },
+        "custom_policies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        }
+      }
+    },
+    "securityGovernance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "security_level",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "policies"
+      ],
+      "properties": {
+        "security_level": {
+          "type": "string",
+          "enum": [
+            "BASIC",
+            "STANDARD",
+            "HIGH",
+            "CRITICAL",
+            "CUSTOM"
+          ]
+        },
+        "custom_security_level": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "applicable_standards": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "threat_model_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "security_contact_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "security_level": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "security_level"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_security_level"
+            ],
+            "properties": {
+              "custom_security_level": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "securityPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "description",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "blocking"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            "INFO"
+          ]
+        },
+        "scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "dataProtection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence",
+        "evidence_references",
+        "data_categories",
+        "encryption",
+        "data_handling"
+      ],
+      "properties": {
+        "data_categories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dataCategory"
+          }
+        },
+        "encryption": {
+          "$ref": "#/$defs/encryptionPolicy"
+        },
+        "data_handling": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dataHandlingRule"
+          }
+        },
+        "retention_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data_residency_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "privacy_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "dataCategory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "sensitivity",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "handling_requirements"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED",
+            "PERSONAL_DATA",
+            "SENSITIVE_PERSONAL_DATA",
+            "FINANCIAL_DATA",
+            "AUTHENTICATION_DATA",
+            "PAYMENT_DATA",
+            "CUSTOM"
+          ]
+        },
+        "custom_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sensitivity": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "CRITICAL"
+          ]
+        },
+        "handling_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "regulatory_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_name"
+            ],
+            "properties": {
+              "custom_name": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "encryptionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at_rest",
+        "in_transit",
+        "key_management"
+      ],
+      "properties": {
+        "at_rest": {
+          "$ref": "#/$defs/encryptionRequirement"
+        },
+        "in_transit": {
+          "$ref": "#/$defs/encryptionRequirement"
+        },
+        "key_management": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "classification",
+            "confidence",
+            "evidence_references",
+            "requirements"
+          ],
+          "properties": {
+            "classification": {
+              "$ref": "#/$defs/classification"
+            },
+            "confidence": {
+              "$ref": "#/$defs/confidence"
+            },
+            "evidence_references": {
+              "$ref": "#/$defs/evidenceReferences"
+            },
+            "rationale": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "requirements": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "rotation_policy": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "approved_key_stores": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/ruleMetadata"
+            }
+          ]
+        },
+        "approved_algorithms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "prohibited_algorithms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "encryptionRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "minimum_protocol": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "dataHandlingRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "secretsManagement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence",
+        "evidence_references",
+        "storage_policy",
+        "exposure_policy",
+        "detection"
+      ],
+      "properties": {
+        "storage_policy": {
+          "type": "string",
+          "enum": [
+            "SECRET_MANAGER_REQUIRED",
+            "ENVIRONMENT_VARIABLES",
+            "PLATFORM_MANAGED",
+            "CUSTOM"
+          ]
+        },
+        "custom_storage_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approved_secret_stores": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "exposure_policy": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "prohibited_locations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rotation_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detection": {
+          "$ref": "#/$defs/securityToolPolicy"
+        },
+        "logging_restrictions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "storage_policy": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "storage_policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_storage_policy"
+            ],
+            "properties": {
+              "custom_storage_policy": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "authentication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence",
+        "evidence_references",
+        "enabled",
+        "requirements"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "supported_mechanisms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "prohibited_mechanisms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "session_policy": {
+          "$ref": "#/$defs/sessionPolicy"
+        },
+        "token_policy": {
+          "$ref": "#/$defs/tokenPolicy"
+        },
+        "multi_factor_authentication": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "required",
+            "classification",
+            "confidence",
+            "evidence_references"
+          ],
+          "properties": {
+            "required": {
+              "type": "boolean"
+            },
+            "classification": {
+              "$ref": "#/$defs/classification"
+            },
+            "confidence": {
+              "$ref": "#/$defs/confidence"
+            },
+            "evidence_references": {
+              "$ref": "#/$defs/evidenceReferences"
+            },
+            "rationale": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "scope": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/ruleMetadata"
+            }
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "sessionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence",
+        "evidence_references",
+        "requirements"
+      ],
+      "properties": {
+        "maximum_idle_minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "maximum_lifetime_minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "cookie_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "tokenPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence",
+        "evidence_references",
+        "requirements"
+      ],
+      "properties": {
+        "allowed_token_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "maximum_lifetime_minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "prohibited_claims": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence",
+        "evidence_references",
+        "model",
+        "requirements"
+      ],
+      "properties": {
+        "model": {
+          "type": "string",
+          "enum": [
+            "RBAC",
+            "ABAC",
+            "ACL",
+            "POLICY_BASED",
+            "CUSTOM",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "custom_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "default_access_policy": {
+          "type": "string",
+          "enum": [
+            "DENY",
+            "ALLOW",
+            "CUSTOM"
+          ]
+        },
+        "custom_default_access_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "privilege_management": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "resource_isolation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "service_to_service_authorization": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "model": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "model"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_model"
+            ],
+            "properties": {
+              "custom_model": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "default_access_policy": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "default_access_policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_default_access_policy"
+            ],
+            "properties": {
+              "custom_default_access_policy": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "inputValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence",
+        "evidence_references",
+        "requirements",
+        "output_encoding"
+      ],
+      "properties": {
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "output_encoding": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "file_upload_policy": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "deserialization_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "database_query_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prohibited_input_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "apiSecurity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence",
+        "evidence_references",
+        "requirements"
+      ],
+      "properties": {
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "transport_security": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cors_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rate_limiting": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "classification",
+            "confidence",
+            "evidence_references"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "classification": {
+              "$ref": "#/$defs/classification"
+            },
+            "confidence": {
+              "$ref": "#/$defs/confidence"
+            },
+            "evidence_references": {
+              "$ref": "#/$defs/evidenceReferences"
+            },
+            "rationale": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "limits_reference": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scope": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/ruleMetadata"
+            }
+          ]
+        },
+        "error_response_policy": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "api_documentation_security": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "webhook_security": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "dependencySecurity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence",
+        "evidence_references",
+        "vulnerability_scanning",
+        "dependency_policy"
+      ],
+      "properties": {
+        "vulnerability_scanning": {
+          "$ref": "#/$defs/securityToolPolicy"
+        },
+        "dependency_policy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "prohibited_dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "approved_sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "license_policy_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lockfile_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "supply_chain_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "infrastructureSecurity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence",
+        "evidence_references",
+        "configuration_policy",
+        "network_security",
+        "deployment_security"
+      ],
+      "properties": {
+        "configuration_policy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "network_security": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "deployment_security": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "container_security": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "cloud_security": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityPolicy"
+          }
+        },
+        "infrastructure_as_code_scanning": {
+          "$ref": "#/$defs/securityToolPolicy"
+        },
+        "environment_isolation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "securityToolPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "tools",
+        "failure_behavior"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityTool"
+          }
+        },
+        "failure_behavior": {
+          "type": "string",
+          "enum": [
+            "FAIL",
+            "BLOCKED",
+            "WARN",
+            "REPORT_ONLY"
+          ]
+        },
+        "configuration_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scan_scope": {
+          "type": "string",
+          "enum": [
+            "NEW_CODE",
+            "CHANGED_FILES",
+            "WHOLE_PROJECT",
+            "AFFECTED_MODULES",
+            "CUSTOM"
+          ]
+        },
+        "custom_scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scan_scope": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "scan_scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_scope"
+            ],
+            "properties": {
+              "custom_scope": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "securityTool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "purpose",
+        "required",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "command_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "configuration_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "vulnerabilityManagement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence",
+        "evidence_references",
+        "severity_policy",
+        "handling_policy",
+        "remediation_requirements"
+      ],
+      "properties": {
+        "severity_policy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vulnerabilitySeverityPolicy"
+          }
+        },
+        "handling_policy": {
+          "type": "string",
+          "enum": [
+            "BLOCK_ALL",
+            "BLOCK_CRITICAL_AND_HIGH",
+            "RISK_BASED",
+            "CUSTOM"
+          ]
+        },
+        "custom_handling_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "remediation_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/remediationRequirement"
+          }
+        },
+        "accepted_risk_policy": {
+          "type": "string",
+          "enum": [
+            "PROHIBITED",
+            "REQUIRES_APPROVAL",
+            "ALLOWED_WITH_DOCUMENTATION",
+            "CUSTOM"
+          ]
+        },
+        "custom_accepted_risk_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "disclosure_policy_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "incident_response_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "handling_policy": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "handling_policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_handling_policy"
+            ],
+            "properties": {
+              "custom_handling_policy": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "accepted_risk_policy": {
+                "const": "CUSTOM"
+              }
+            },
+            "required": [
+              "accepted_risk_policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_accepted_risk_policy"
+            ],
+            "properties": {
+              "custom_accepted_risk_policy": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "vulnerabilitySeverityPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "severity",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "blocking"
+      ],
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            "INFO"
+          ]
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "maximum_remediation_days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "remediationRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "severity",
+        "description",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            "INFO"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maximum_remediation_days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "requires_retest": {
+          "type": "boolean"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "securityException": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "reason",
+        "scope",
+        "status",
+        "classification",
+        "confidence",
+        "evidence_references",
+        "severity",
+        "mitigations"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PROPOSED",
+            "PENDING_APPROVAL",
+            "APPROVED",
+            "REJECTED",
+            "EXPIRED",
+            "REVOKED"
+          ]
+        },
+        "approved_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approval_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approved_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "rejection_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            "INFO"
+          ]
+        },
+        "mitigations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "affected_checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "APPROVED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "approved_by",
+              "approval_reference",
+              "approved_at"
+            ],
+            "properties": {
+              "approved_by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approval_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approved_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "REJECTED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "rejection_reason"
+            ],
+            "properties": {
+              "rejection_reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "EXPIRED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "expires_at"
+            ],
+            "properties": {
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "securityEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_artifacts",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "required_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/securityEvidenceArtifact"
+          }
+        },
+        "report_locations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    },
+    "securityEvidenceArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "required_for_completion",
+        "classification",
+        "confidence",
+        "evidence_references"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "SECRET_SCAN_REPORT",
+            "STATIC_SECURITY_ANALYSIS",
+            "DEPENDENCY_SCAN_REPORT",
+            "CONTAINER_SCAN_REPORT",
+            "INFRASTRUCTURE_SCAN_REPORT",
+            "DAST_REPORT",
+            "SAST_REPORT",
+            "SECURITY_CHECK_RESULT",
+            "PENETRATION_TEST_REPORT",
+            "COMPLIANCE_REPORT",
+            "OTHER"
+          ]
+        },
+        "custom_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required_for_completion": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_references": {
+          "$ref": "#/$defs/evidenceReferences"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "OTHER"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "custom_type"
+            ],
+            "properties": {
+              "custom_type": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ruleMetadata"
+        }
+      ]
+    }
+  }
+}

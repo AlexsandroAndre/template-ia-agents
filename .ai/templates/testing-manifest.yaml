@@ -1,0 +1,203 @@
+# Testing Manifest Template
+#
+# Copy this file to .ai/project/testing-manifest.yaml and complete it through
+# the Project Discovery process. Do not invent project-specific values.
+# Values shown are neutral starting points to be confirmed or replaced.
+#
+# Conventions:
+# - classification: REQUIRED | RECOMMENDED | OBSERVED | PROHIBITED | UNSPECIFIED
+# - confidence: CONFIRMED | INFERRED | UNKNOWN | CONFLICT
+# - UNSPECIFIED entries must use confidence UNKNOWN or CONFLICT.
+# - REQUIRED and PROHIBITED entries require CONFIRMED confidence and evidence.
+# - PROHIBITED entries require a non-empty rationale.
+# - This manifest owns testing strategy, test levels, execution, test data,
+#   coverage collection, and test evidence.
+# - Coverage thresholds and the Quality Gate belong to the Quality Manifest.
+# - This template validates against testing-manifest.schema.json in DRAFT state.
+
+manifest:
+  schema_version: "1.0"
+  manifest_type: "TESTING"
+  manifest_version: "1.0.0"
+  project_id: "example-project"
+  status: "DRAFT"
+  created_at: null
+  updated_at: null
+  supersedes: null
+  approval:
+    required: true
+    status: "PENDING"
+    approved_by: null
+    approved_at: null
+    approval_reference: null
+    rejection_reason: null
+  provenance:
+    discovery_id: null
+    findings: []
+
+testing:
+  # Testing strategy.
+  # approach: TEST_PYRAMID | TEST_TROPHY | TEST_HONEYCOMB | RISK_BASED | CUSTOM | UNKNOWN
+  # approach CUSTOM requires custom_approach.
+  # approach UNKNOWN requires classification UNSPECIFIED and confidence UNKNOWN or CONFLICT.
+  # regression_policy: ALWAYS | AFFECTED_AREAS | RISK_BASED | ON_DEMAND | UNSPECIFIED
+  strategy:
+    description: "TODO: describe the testing strategy."
+    approach: "UNKNOWN"
+    custom_approach: null
+    risk_based: false
+    regression_policy: "UNSPECIFIED"
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Test levels.
+  # type: UNIT | COMPONENT | INTEGRATION | CONTRACT | API | END_TO_END | UI |
+  #       REGRESSION | SMOKE | ACCEPTANCE | PERFORMANCE | LOAD | STRESS |
+  #       SECURITY | ACCESSIBILITY | COMPATIBILITY | MIGRATION | OTHER
+  # type OTHER requires custom_type.
+  # execution_policy: EVERY_CHANGE | AFFECTED_MODULES | PULL_REQUEST | PRE_MERGE |
+  #                   RELEASE | SCHEDULED | MANUAL | CONDITIONAL
+  # execution_policy CONDITIONAL requires condition.
+  test_levels:
+    - type: "UNIT"
+      custom_type: null
+      enabled: false
+      execution_policy: "MANUAL"
+      condition: null
+      description: null
+      tools: []
+      scope: null
+      timeout_seconds: null
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+
+  # Test-first policy.
+  # policy: MANDATORY | RECOMMENDED | WHEN_APPLICABLE | NOT_REQUIRED | UNSPECIFIED
+  # enabled true requires policy MANDATORY, RECOMMENDED, or WHEN_APPLICABLE.
+  # enabled false requires policy NOT_REQUIRED or UNSPECIFIED.
+  # refactoring_policy: AFTER_GREEN | WHEN_SAFE | NOT_REQUIRED | UNSPECIFIED
+  test_first:
+    enabled: false
+    policy: "UNSPECIFIED"
+    red_validation:
+      required: false
+      valid_failure_conditions:
+        - "TODO: describe a valid RED failure condition."
+      invalid_failure_conditions: []
+    green_validation:
+      required: false
+      existing_tests_must_pass: true
+      new_tests_must_pass: true
+    refactoring_policy: "UNSPECIFIED"
+    exceptions: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Coverage collection.
+  # This section defines how coverage is collected, not the thresholds.
+  # scope: WHOLE_PROJECT | CHANGED_FILES | NEW_CODE | MODULE | CUSTOM | UNSPECIFIED
+  # scope CUSTOM requires custom_scope.
+  # quality_reference must reference QUALITY:coverage when set.
+  coverage_collection:
+    enabled: false
+    tool: null
+    scope: "UNSPECIFIED"
+    custom_scope: null
+    exclusions: []
+    report_reference: null
+    quality_reference: null
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Test execution.
+  # failure_policy: FAIL_ON_ANY_FAILURE | FAIL_ON_REQUIRED_FAILURE | REPORT_ONLY | CUSTOM
+  # failure_policy CUSTOM requires failure_policy_description.
+  # Each command requires: name, command, test_level, classification, confidence,
+  # evidence_references.
+  # test_level: same values as test_levels, plus ALL.
+  # required_for_quality_gate true requires quality_check_reference.
+  execution:
+    commands: []
+    failure_policy: "FAIL_ON_REQUIRED_FAILURE"
+    failure_policy_description: null
+    determinism:
+      required: true
+      rules: []
+    parallel_execution: false
+    retry_policy:
+      enabled: false
+      max_attempts: 1
+      retryable_failure_types: []
+    global_timeout_seconds: null
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Test data.
+  # management_policy: FIXTURES | FACTORIES | BUILDERS | SEEDED_DATA |
+  #                    SYNTHETIC_DATA | MANAGED_DATASETS | CUSTOM | UNSPECIFIED
+  # management_policy CUSTOM requires custom_management_policy.
+  # sensitive_data_policy: PROHIBITED | MASKED_ONLY | SYNTHETIC_ONLY |
+  #                        APPROVED_TEST_DATA | CUSTOM | UNSPECIFIED
+  # sensitive_data_policy CUSTOM requires sensitive_data_policy_description.
+  # cleanup_policy: AUTOMATIC | TRANSACTION_ROLLBACK | ISOLATED_ENVIRONMENT |
+  #                 MANUAL | NOT_REQUIRED | UNSPECIFIED
+  test_data:
+    management_policy: "UNSPECIFIED"
+    custom_management_policy: null
+    rules: []
+    sensitive_data_policy: "UNSPECIFIED"
+    sensitive_data_policy_description: null
+    cleanup_policy: "UNSPECIFIED"
+    isolation_requirements: []
+    fixtures_reference: null
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Test evidence.
+  # artifact type: TEST_REPORT | COVERAGE_REPORT | SCREENSHOT | VIDEO | LOG |
+  #                TRACE | EXECUTION_OUTPUT | TEST_DATA_REFERENCE | OTHER
+  evidence:
+    required_artifacts: []
+    failure_evidence: []
+    result_provenance: true
+    report_locations: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Automation policy.
+  automation:
+    ci_execution: false
+    pull_request_execution: false
+    pre_merge_execution: false
+    scheduled_execution: false
+    pipeline_reference: null
+    required_pipeline_checks: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Test environment requirements.
+  environment_requirements: []
+
+  # Specialized testing.
+  # type: MUTATION | FUZZ | PROPERTY_BASED | CHAOS | RESILIENCE | RECOVERY |
+  #       SECURITY_PENETRATION | ACCESSIBILITY_AUDIT | VISUAL_REGRESSION | OTHER
+  specialized_testing: []
+
+  # Approved testing exceptions.
+  exceptions: []

@@ -1,0 +1,316 @@
+# Security Manifest Template
+#
+# Copy this file to .ai/project/security-manifest.yaml and complete it through
+# the Project Discovery process. Do not invent project-specific values.
+# Values shown are neutral starting points to be confirmed or replaced.
+#
+# Conventions:
+# - classification: REQUIRED | RECOMMENDED | OBSERVED | PROHIBITED | UNSPECIFIED
+# - confidence: CONFIRMED | INFERRED | UNKNOWN | CONFLICT
+# - UNSPECIFIED entries must use confidence UNKNOWN or CONFLICT.
+# - REQUIRED and PROHIBITED entries require CONFIRMED confidence and evidence.
+# - PROHIBITED entries require a non-empty rationale.
+# - This manifest owns security policies and controls. Security checks are
+#   registered in the Quality Gate of the Quality Manifest.
+# - This template validates against security-manifest.schema.json in DRAFT state.
+
+manifest:
+  schema_version: "1.0"
+  manifest_type: "SECURITY"
+  manifest_version: "1.0.0"
+  project_id: "example-project"
+  status: "DRAFT"
+  created_at: null
+  updated_at: null
+  supersedes: null
+  approval:
+    required: true
+    status: "PENDING"
+    approved_by: null
+    approved_at: null
+    approval_reference: null
+    rejection_reason: null
+  provenance:
+    discovery_id: null
+    findings: []
+
+security:
+  # Security governance.
+  # security_level: BASIC | STANDARD | HIGH | CRITICAL | CUSTOM
+  # security_level CUSTOM requires custom_security_level.
+  security_governance:
+    security_level: "STANDARD"
+    custom_security_level: null
+    applicable_standards: []
+    policies: []
+    threat_model_reference: null
+    security_contact_reference: null
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Data protection.
+  # data_categories entries require: name, sensitivity, classification,
+  # confidence, evidence_references, handling_requirements.
+  # name: PUBLIC | INTERNAL | CONFIDENTIAL | RESTRICTED | PERSONAL_DATA |
+  #       SENSITIVE_PERSONAL_DATA | FINANCIAL_DATA | AUTHENTICATION_DATA |
+  #       PAYMENT_DATA | CUSTOM
+  # sensitivity: LOW | MEDIUM | HIGH | CRITICAL
+  data_protection:
+    data_categories: []
+    encryption:
+      at_rest:
+        enabled: false
+        minimum_protocol: null
+        requirements: []
+        classification: "UNSPECIFIED"
+        confidence: "UNKNOWN"
+        evidence_references: []
+        rationale: null
+      in_transit:
+        enabled: false
+        minimum_protocol: null
+        requirements: []
+        classification: "UNSPECIFIED"
+        confidence: "UNKNOWN"
+        evidence_references: []
+        rationale: null
+      key_management:
+        requirements: []
+        rotation_policy: null
+        approved_key_stores: []
+        classification: "UNSPECIFIED"
+        confidence: "UNKNOWN"
+        evidence_references: []
+        rationale: null
+      approved_algorithms: []
+      prohibited_algorithms: []
+    data_handling: []
+    retention_policy: null
+    data_residency_requirements: []
+    privacy_requirements: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Secrets management.
+  # storage_policy: SECRET_MANAGER_REQUIRED | ENVIRONMENT_VARIABLES |
+  #                 PLATFORM_MANAGED | CUSTOM
+  # storage_policy CUSTOM requires custom_storage_policy.
+  # detection is a security tool policy: enabled, tools, failure_behavior,
+  # classification, confidence, evidence_references.
+  # failure_behavior: FAIL | BLOCKED | WARN | REPORT_ONLY
+  # scan_scope: NEW_CODE | CHANGED_FILES | WHOLE_PROJECT | AFFECTED_MODULES | CUSTOM
+  secrets_management:
+    storage_policy: "SECRET_MANAGER_REQUIRED"
+    custom_storage_policy: null
+    approved_secret_stores: []
+    exposure_policy: []
+    prohibited_locations: []
+    rotation_policy: null
+    detection:
+      enabled: false
+      tools: []
+      failure_behavior: "FAIL"
+      configuration_reference: null
+      scan_scope: "WHOLE_PROJECT"
+      custom_scope: null
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+    logging_restrictions: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Authentication.
+  # requirements entries are security policies: id, name, description,
+  # classification, confidence, evidence_references, blocking.
+  authentication:
+    enabled: false
+    supported_mechanisms: []
+    prohibited_mechanisms: []
+    requirements: []
+    session_policy:
+      maximum_idle_minutes: null
+      maximum_lifetime_minutes: null
+      cookie_requirements: []
+      requirements: []
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+    token_policy:
+      allowed_token_types: []
+      maximum_lifetime_minutes: null
+      requirements: []
+      prohibited_claims: []
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+    multi_factor_authentication:
+      required: false
+      scope: []
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Authorization.
+  # model: RBAC | ABAC | ACL | POLICY_BASED | CUSTOM | NOT_APPLICABLE
+  # model CUSTOM requires custom_model.
+  # default_access_policy: DENY | ALLOW | CUSTOM
+  # default_access_policy CUSTOM requires custom_default_access_policy.
+  authorization:
+    model: "RBAC"
+    custom_model: null
+    requirements: []
+    default_access_policy: "DENY"
+    custom_default_access_policy: null
+    privilege_management: []
+    resource_isolation: []
+    service_to_service_authorization: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Input validation and output encoding.
+  input_validation:
+    requirements: []
+    output_encoding: []
+    file_upload_policy: []
+    deserialization_policy: null
+    database_query_policy: null
+    prohibited_input_patterns: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # API security.
+  api_security:
+    requirements: []
+    transport_security: []
+    cors_policy: null
+    rate_limiting:
+      enabled: false
+      limits_reference: null
+      scope: []
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+    error_response_policy: []
+    api_documentation_security: []
+    webhook_security: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Dependency security.
+  dependency_security:
+    vulnerability_scanning:
+      enabled: false
+      tools: []
+      failure_behavior: "FAIL"
+      configuration_reference: null
+      scan_scope: "WHOLE_PROJECT"
+      custom_scope: null
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+    dependency_policy: []
+    prohibited_dependencies: []
+    approved_sources: []
+    license_policy_reference: null
+    lockfile_policy: null
+    supply_chain_requirements: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Infrastructure security.
+  infrastructure_security:
+    configuration_policy: []
+    network_security: []
+    deployment_security: []
+    container_security: []
+    cloud_security: []
+    infrastructure_as_code_scanning:
+      enabled: false
+      tools: []
+      failure_behavior: "FAIL"
+      configuration_reference: null
+      scan_scope: "WHOLE_PROJECT"
+      custom_scope: null
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+    environment_isolation: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Vulnerability management.
+  # handling_policy: BLOCK_ALL | BLOCK_CRITICAL_AND_HIGH | RISK_BASED | CUSTOM
+  # handling_policy CUSTOM requires custom_handling_policy.
+  # accepted_risk_policy: PROHIBITED | REQUIRES_APPROVAL |
+  #                       ALLOWED_WITH_DOCUMENTATION | CUSTOM
+  # accepted_risk_policy CUSTOM requires custom_accepted_risk_policy.
+  # severity_policy entries require: severity, classification, confidence,
+  # evidence_references, blocking.
+  # severity: CRITICAL | HIGH | MEDIUM | LOW | INFO
+  vulnerability_management:
+    severity_policy: []
+    handling_policy: "BLOCK_CRITICAL_AND_HIGH"
+    custom_handling_policy: null
+    remediation_requirements: []
+    accepted_risk_policy: "REQUIRES_APPROVAL"
+    custom_accepted_risk_policy: null
+    disclosure_policy_reference: null
+    incident_response_reference: null
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Approved security exceptions.
+  # status: PROPOSED | PENDING_APPROVAL | APPROVED | REJECTED | EXPIRED | REVOKED
+  # Each exception requires: id, description, reason, scope, status,
+  # classification, confidence, evidence_references, severity, mitigations.
+  # status APPROVED requires approved_by, approval_reference, and approved_at.
+  # status REJECTED requires rejection_reason.
+  # status EXPIRED requires expires_at.
+  exceptions: []
+
+  # Security evidence.
+  # artifact type: SECRET_SCAN_REPORT | STATIC_SECURITY_ANALYSIS |
+  #                DEPENDENCY_SCAN_REPORT | CONTAINER_SCAN_REPORT |
+  #                INFRASTRUCTURE_SCAN_REPORT | DAST_REPORT | SAST_REPORT |
+  #                SECURITY_CHECK_RESULT | PENETRATION_TEST_REPORT |
+  #                COMPLIANCE_REPORT | OTHER
+  evidence:
+    required_artifacts: []
+    report_locations: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Additional project-specific security policies.
+  custom_policies: []

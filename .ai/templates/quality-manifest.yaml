@@ -1,0 +1,283 @@
+# Quality Manifest Template
+#
+# Copy this file to .ai/project/quality-manifest.yaml and complete it through
+# the Project Discovery process. Do not invent project-specific values.
+# Values shown are neutral starting points to be confirmed or replaced.
+#
+# Conventions:
+# - classification: REQUIRED | RECOMMENDED | OBSERVED | PROHIBITED | UNSPECIFIED
+# - confidence: CONFIRMED | INFERRED | UNKNOWN | CONFLICT
+# - UNSPECIFIED entries must use confidence UNKNOWN or CONFLICT.
+# - REQUIRED and PROHIBITED entries require CONFIRMED confidence and evidence.
+# - PROHIBITED entries require a non-empty rationale.
+# - This manifest owns the Quality baseline, the Quality Gate, coverage
+#   thresholds, static analysis policies, quality dimensions, technical debt,
+#   quality exceptions, and consolidated quality evidence.
+# - This template validates against quality-manifest.schema.json in DRAFT state.
+
+manifest:
+  schema_version: "1.0"
+  manifest_type: "QUALITY"
+  manifest_version: "1.0.0"
+  project_id: "example-project"
+  status: "DRAFT"
+  created_at: null
+  updated_at: null
+  supersedes: null
+  approval:
+    required: true
+    status: "PENDING"
+    approved_by: null
+    approved_at: null
+    approval_reference: null
+    rejection_reason: null
+  provenance:
+    discovery_id: null
+    findings: []
+
+quality:
+  # Quality baseline.
+  # strategy: MAIN_BRANCH | RELEASE_BRANCH | APPROVED_SNAPSHOT |
+  #           CURRENT_PROJECT_STATE | NONE | CUSTOM
+  # strategy MAIN_BRANCH, RELEASE_BRANCH, APPROVED_SNAPSHOT, or
+  # CURRENT_PROJECT_STATE requires reference.
+  # strategy CUSTOM requires description.
+  baseline:
+    strategy: "NONE"
+    reference: null
+    commit_reference: null
+    analysis_reference: null
+    established_at: null
+    description: null
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Quality Gate.
+  # evaluation_scope: NEW_CODE | CHANGED_FILES | WHOLE_PROJECT |
+  #                   AFFECTED_MODULES | CUSTOM
+  # evaluation_scope CUSTOM requires custom_scope.
+  # blocking_policy: ALL_REQUIRED_CHECKS | CRITICAL_CHECKS_ONLY | CUSTOM
+  # blocking_policy CUSTOM requires custom_blocking_policy.
+  # enabled true requires at least one check.
+  # Each check requires: id, name, description, category, classification,
+  # confidence, evidence_references, blocking, enabled.
+  # category: TESTS | COVERAGE | STATIC_ANALYSIS | SECURITY | RELIABILITY |
+  #           MAINTAINABILITY | DUPLICATION | COMPLEXITY | DEPENDENCIES |
+  #           DOCUMENTATION | BUILD | COMPATIBILITY | CUSTOM
+  # category CUSTOM requires custom_category.
+  # source_manifest requires source_reference with the matching prefix.
+  # failure_behavior: FAIL | WARN | BLOCKED | REPORT_ONLY
+  quality_gate:
+    enabled: false
+    evaluation_scope: "NEW_CODE"
+    custom_scope: null
+    blocking_policy: "ALL_REQUIRED_CHECKS"
+    custom_blocking_policy: null
+    checks: []
+    decision_policy:
+      pass_conditions: []
+      fail_conditions: []
+      blocked_conditions: []
+      warning_conditions: []
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Coverage thresholds.
+  # measurement_reference must reference TESTING:coverage_collection when set.
+  # scope: WHOLE_PROJECT | CHANGED_FILES | NEW_CODE | MODULE | CUSTOM | UNSPECIFIED
+  # scope CUSTOM requires custom_scope.
+  # enabled true requires at least one metric.
+  # Each metric requires: name, enabled, classification, confidence,
+  # evidence_references.
+  # name: LINE | BRANCH | STATEMENT | FUNCTION | METHOD | CLASS | CONDITION |
+  #       INSTRUCTION | CUSTOM
+  # name CUSTOM requires custom_name.
+  # enabled true or classification REQUIRED requires minimum_percentage.
+  coverage:
+    enabled: false
+    measurement_reference: null
+    scope: "UNSPECIFIED"
+    custom_scope: null
+    metrics: []
+    new_code_policy:
+      enabled: false
+      minimum_percentage: null
+      baseline_reference: null
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Quality dimensions.
+  # name: CORRECTNESS | TESTABILITY | RELIABILITY | MAINTAINABILITY | SECURITY |
+  #       PERFORMANCE | READABILITY | REUSABILITY | DUPLICATION | COMPLEXITY |
+  #       DOCUMENTATION | COMPATIBILITY | CUSTOM
+  # name CUSTOM requires custom_name.
+  # evaluation_scope: NEW_CODE | CHANGED_FILES | WHOLE_PROJECT |
+  #                   AFFECTED_MODULES | CUSTOM
+  # Each metric requires: id, name, unit, operator, classification, confidence,
+  # evidence_references, blocking.
+  # unit: PERCENTAGE | COUNT | SECONDS | MILLISECONDS | RATIO | SCORE | CUSTOM
+  # operator: GREATER_THAN | GREATER_THAN_OR_EQUAL | LESS_THAN |
+  #           LESS_THAN_OR_EQUAL | EQUAL | NOT_EQUAL | ZERO | NON_ZERO | BETWEEN
+  # Comparison operators require target. BETWEEN requires minimum and maximum.
+  # ZERO and NON_ZERO require minimum, maximum, and target to be null.
+  dimensions:
+    - name: "MAINTAINABILITY"
+      custom_name: null
+      enabled: false
+      evaluation_scope: "NEW_CODE"
+      custom_scope: null
+      metrics: []
+      rules: []
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+
+  # Static analysis, license analysis, and references to security analysis.
+  # Each analysis policy requires: enabled, classification, confidence,
+  # evidence_references, tools, rules.
+  # enabled true requires at least one tool.
+  analysis:
+    static_analysis:
+      enabled: false
+      tools: []
+      rules: []
+      fail_on_tool_error: true
+      configuration_reference: null
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+    license_analysis:
+      enabled: false
+      tools: []
+      rules: []
+      fail_on_tool_error: true
+      configuration_reference: null
+      classification: "UNSPECIFIED"
+      confidence: "UNKNOWN"
+      evidence_references: []
+      rationale: null
+    security_analysis_reference: null
+    dependency_analysis_reference: null
+    custom_analysis: []
+
+  # Example: SonarQube / SonarCloud as a required Quality Gate tool.
+  # Uncomment and adapt when the project uses Sonar. The tool must be declared
+  # in analysis.static_analysis, registered as a blocking Quality Gate check,
+  # and required as evidence. If the report is missing, stale, or the tool was
+  # not executed, the Quality Gate result is BLOCKED.
+  #
+  # analysis:
+  #   static_analysis:
+  #     enabled: true
+  #     tools:
+  #       - name: "SonarQube"
+  #         version: null
+  #         purpose: "Static analysis of new code"
+  #         command_reference: "sonar-scanner"
+  #         configuration_reference: "sonar-project.properties"
+  #         required: true
+  #         classification: "REQUIRED"
+  #         confidence: "CONFIRMED"
+  #         evidence_references: ["FIND-030"]
+  #     rules: []
+  #     fail_on_tool_error: true
+  #     configuration_reference: "sonar-project.properties"
+  #     classification: "REQUIRED"
+  #     confidence: "CONFIRMED"
+  #     evidence_references: ["FIND-030"]
+  #
+  # quality_gate:
+  #   enabled: true
+  #   checks:
+  #     - id: "sonar-new-issues"
+  #       name: "Sonar new issues"
+  #       description: "No new blocking issues in new code"
+  #       category: "STATIC_ANALYSIS"
+  #       blocking: true
+  #       enabled: true
+  #       tool_reference: "SonarQube"
+  #       threshold_reference: "QUALITY:dimensions[MAINTAINABILITY].metrics[new-issues]"
+  #       scope: "NEW_CODE"
+  #       failure_behavior: "FAIL"
+  #       source_manifest: "QUALITY"
+  #       source_reference: "QUALITY:analysis.static_analysis"
+  #       classification: "REQUIRED"
+  #       confidence: "CONFIRMED"
+  #       evidence_references: ["FIND-031"]
+  #
+  # evidence:
+  #   required_artifacts:
+  #     - type: "STATIC_ANALYSIS_REPORT"
+  #       required_for_completion: true
+  #       description: "SonarQube report for the evaluated commit"
+  #       classification: "REQUIRED"
+  #       confidence: "CONFIRMED"
+  #       evidence_references: ["FIND-032"]
+  #   missing_evidence_behavior: "BLOCKED"
+
+  # Technical debt policy.
+  # policy: NO_NEW_DEBT | CONTROLLED_DEBT | RISK_BASED | CUSTOM
+  # new_debt_policy: PROHIBITED | REQUIRES_APPROVAL | WARN | CUSTOM
+  # baseline_debt_policy: MUST_NOT_INCREASE | MAY_BE_REDUCED | TRACK_ONLY | CUSTOM
+  # CUSTOM values require description.
+  # maximum_new_debt requires measurement_unit.
+  technical_debt:
+    policy: "NO_NEW_DEBT"
+    new_debt_policy: "PROHIBITED"
+    baseline_debt_policy: "MUST_NOT_INCREASE"
+    description: null
+    tracking_tool: null
+    tracking_reference: null
+    maximum_new_debt: null
+    measurement_unit: null
+    approval_required: true
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Approved quality exceptions.
+  # status: PROPOSED | PENDING_APPROVAL | APPROVED | REJECTED | EXPIRED | REVOKED
+  # status APPROVED requires approved_by, approval_reference, and approved_at.
+  # status REJECTED requires rejection_reason.
+  # status EXPIRED requires expires_at.
+  exceptions: []
+
+  # Consolidated quality evidence.
+  # artifact type: TEST_REPORT | COVERAGE_REPORT | STATIC_ANALYSIS_REPORT |
+  #                SECURITY_REPORT | DEPENDENCY_REPORT | LICENSE_REPORT |
+  #                QUALITY_GATE_RESULT | BUILD_REPORT | DIFF_REPORT | OTHER
+  # freshness_policy: CURRENT_COMMIT_ONLY | CURRENT_BRANCH_SNAPSHOT |
+  #                   INVALIDATE_AFTER_RELEVANT_CHANGE | CUSTOM
+  # freshness_policy CUSTOM requires freshness_description.
+  # missing_evidence_behavior: BLOCKED | FAIL | WARN
+  evidence:
+    required_artifacts: []
+    execution_provenance: true
+    freshness_policy: "CURRENT_COMMIT_ONLY"
+    freshness_description: null
+    retain_reports: true
+    report_locations: []
+    missing_evidence_behavior: "BLOCKED"
+    classification: "UNSPECIFIED"
+    confidence: "UNKNOWN"
+    evidence_references: []
+    rationale: null
+
+  # Additional delivery requirements.
+  delivery_requirements: []
+
+  # Additional project-specific quality policies.
+  custom_policies: []
