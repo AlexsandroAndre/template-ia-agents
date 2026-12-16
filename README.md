@@ -946,4 +946,4 @@ A integração com outras plataformas, como GitHub Copilot, será tratada em uma
 
 **AI Development Framework**
 
-*Desenvolvimento de software orientado por agentes, com governança, qualidade e autonomia controlada.*
+*Desenvolvimento de software orientado por agentes, com governança, qualidade e autonomia controlada.*# template-ia-agents
